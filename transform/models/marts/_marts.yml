@@ -1,0 +1,34 @@
+version: 2
+models:
+  - name: fct_orders
+    description: One row per order. Revenue and profit count only completed orders.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: product_sku
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_sku
+      - name: quantity
+        data_tests:
+          - is_positive
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: value_segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["high", "medium", "low"]
+  - name: dim_products
+    columns:
+      - name: product_sku
+        data_tests: [unique, not_null]
+  - name: sales_orders
+    description: Completed orders in the column layout expected by the dashboard.
+    columns:
+      - name: order_id
+        data_tests: [unique]

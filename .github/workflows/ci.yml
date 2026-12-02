@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * *"   # nightly run, like a production batch job
+env:
+  DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Unit and integration tests
+        run: pytest -v
+      - name: Full pipeline run (generate → ingest → dbt build with data tests)
+        run: python -m pipeline.run all
+      - name: Re-run to prove the pipeline is idempotent
+        run: python -m pipeline.run all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warehouse
+          path: data/warehouse.duckdb

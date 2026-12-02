@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    description: Validated records loaded by pipeline/ingest.py
+    tables:
+      - name: orders
+        loaded_at_field: _loaded_at
+        columns:
+          - name: order_id
+            data_tests: [not_null]

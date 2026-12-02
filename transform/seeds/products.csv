@@ -1,0 +1,11 @@
+product_sku,product_name,category,unit_price,unit_cost,popularity
+SKU-001,Wireless Earbuds,Electronics,79.00,38.00,14
+SKU-002,Smart Watch,Electronics,199.00,110.00,6
+SKU-003,Laptop Stand,Electronics,45.00,18.00,10
+SKU-004,Running Shoes,Apparel,120.00,55.00,11
+SKU-005,Rain Jacket,Apparel,95.00,40.00,7
+SKU-006,Yoga Mat,Sports,35.00,12.00,12
+SKU-007,Dumbbell Set,Sports,150.00,85.00,4
+SKU-008,Coffee Grinder,Home,65.00,28.00,9
+SKU-009,Desk Lamp,Home,40.00,15.00,11
+SKU-010,Water Bottle,Sports,25.00,7.00,16
