@@ -1,6 +1,6 @@
 # 🏗️ Retail Data Pipeline: ELT with Python, DuckDB and dbt
 
-A batch **ELT pipeline** that takes messy daily order exports from an online shop and turns them into a tested, analytics-ready **star schema**. It uses the same layered approach as a modern data stack (landing → raw → staging → marts), runs entirely on a laptop, and feeds the [Sales Analytics Dashboard](../sales-analytics-dashboard).
+A batch **ELT pipeline** that takes messy daily order exports from an online shop and turns them into a tested, analytics-ready **star schema**. It uses the same layered approach as a modern data stack (landing → raw → staging → marts), runs entirely on a laptop, and feeds the [Sales Analytics Dashboard](https://github.com/abiableskit/sales-analytics-dashboard).
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue) ![dbt](https://img.shields.io/badge/dbt-1.9%2B-FF694B) ![DuckDB](https://img.shields.io/badge/DuckDB-warehouse-FFF000)
 
