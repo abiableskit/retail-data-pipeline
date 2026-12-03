@@ -1,5 +1,7 @@
 """Extract + load: move new landing files into the warehouse's raw layer.
 
+I load first and transform later in dbt (ELT), so the raw data is always kept and I can re-run the cleaning.
+
 - **Idempotent**: a manifest table records every file already loaded, so re-running never duplicates data.
 - **Validated**: each record is checked against a schema. Bad records are not dropped silently;
   they go to `raw.quarantine` with the reason, so they can be inspected and replayed.
@@ -14,7 +16,9 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
+# The shop's export uses three date styles, so I try each one in turn.
 DATE_FORMATS = ["%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M"]
+# My schema: every field the warehouse needs, with its type. Anything that doesn't fit goes to quarantine.
 REQUIRED = {
     "order_id": str,
     "order_ts": str,
@@ -69,6 +73,7 @@ def validate(record: dict) -> tuple:
     for key, typ in REQUIRED.items():
         if record.get(key) is None:
             raise InvalidRecord(f"missing {key}")
+        # In Python True counts as a number, so I reject booleans separately.
         if not isinstance(record[key], typ) or isinstance(record[key], bool):
             raise InvalidRecord(f"{key} has wrong type")
     if record["quantity"] <= 0:
@@ -102,6 +107,7 @@ def ingest(landing: Path, warehouse: Path) -> IngestResult:
         done = {r[0] for r in con.execute("SELECT file_name FROM raw.load_manifest").fetchall()}
 
         for path in sorted(landing.glob("*.jsonl")):
+            # This is what makes re-runs safe (idempotent): a file already in the manifest is skipped.
             if path.name in done:
                 result.files_skipped += 1
                 continue
@@ -113,17 +119,20 @@ def ingest(landing: Path, warehouse: Path) -> IngestResult:
                     continue
                 try:
                     good.append((*validate(json.loads(line)), path.name, line_no, now))
+                # One broken line goes to quarantine; the rest of the file still loads.
                 except json.JSONDecodeError:
                     bad.append((path.name, line_no, line, "malformed json", now))
                 except InvalidRecord as exc:
                     bad.append((path.name, line_no, line, str(exc), now))
 
+            # One transaction per file: orders, quarantine entries and the manifest line are saved together or not at all.
             con.begin()
             try:
                 if good:  # bulk insert through a DataFrame: far faster than row-by-row inserts
                     good_df = pd.DataFrame(good, columns=ORDER_COLUMNS)  # noqa: F841 (read by DuckDB)
                     con.execute("INSERT INTO raw.orders SELECT * FROM good_df")
                 if bad:
+                    # Placeholders (?) instead of pasting values into SQL, so odd text in a bad record can't break the query.
                     con.executemany("INSERT INTO raw.quarantine VALUES (?,?,?,?,?)", bad)
                 con.execute(
                     "INSERT INTO raw.load_manifest VALUES (?,?,?,?,?)",

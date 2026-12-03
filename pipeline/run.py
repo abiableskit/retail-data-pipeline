@@ -24,6 +24,7 @@ log = logging.getLogger("pipeline")
 
 
 @contextmanager
+# I time and log every step, so when a run is slow or fails I can see exactly where.
 def step(name: str):
     log.info("START %s", name)
     t0 = time.perf_counter()
@@ -53,6 +54,7 @@ def do_transform(full_refresh: bool = False) -> None:
         if full_refresh:
             args.append("--full-refresh")
         res = dbtRunner().invoke(args)
+        # If any model or data test fails, I stop the run so nobody gets numbers from a broken build.
         if not res.success:
             raise SystemExit("dbt build failed (a model errored or a data test failed)")
 

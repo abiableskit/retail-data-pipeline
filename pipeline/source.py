@@ -6,7 +6,7 @@ Like real exports, the files are messy. They contain:
 - region names in inconsistent case, with stray whitespace
 - missing customer IDs, negative quantities and unknown product SKUs
 - the occasional corrupted line
-The rest of the pipeline has to cope with all of it.
+I added these problems on purpose: the rest of the pipeline has to cope with all of it, as it would with a real export.
 """
 import csv
 import json
@@ -69,6 +69,7 @@ def generate_day(day: date, rng: np.random.Generator, catalog: list[dict], order
         elif roll < 0.008:
             record["quantity"] = -record["quantity"]
         elif roll < 0.010:
+            # A product that isn't in the catalogue, to test the relationships check.
             record["product_sku"] = "SKU-999"  # not in the catalog
         lines.append(json.dumps(record))
         if rng.random() < 0.01:  # re-sent later with a new status

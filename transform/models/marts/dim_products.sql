@@ -1,3 +1,4 @@
+-- Product dimension: what each SKU is, its category, price and cost. The orders fact joins here.
 select
     product_sku,
     product_name,
