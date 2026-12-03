@@ -25,10 +25,10 @@ log = logging.getLogger("pipeline")
 
 @contextmanager
 def step(name: str):
-    log.info("▶ %s", name)
+    log.info("START %s", name)
     t0 = time.perf_counter()
     yield
-    log.info("✔ %s finished in %.1fs", name, time.perf_counter() - t0)
+    log.info("DONE  %s in %.1fs", name, time.perf_counter() - t0)
 
 
 def do_generate(start: date, end: date) -> None:
