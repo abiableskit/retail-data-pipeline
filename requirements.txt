@@ -1,4 +1,7 @@
-duckdb>=1.1
-dbt-duckdb>=1.9
-pandas>=2.1
-numpy>=1.26
+# Lower bound = oldest tested version; upper bound = next major release, so an incompatible
+# release can never be installed by surprise (on a fresh install, in CI or on Streamlit Cloud).
+duckdb>=1.1,<3
+dbt-duckdb>=1.9,<2
+dbt-core>=1.9,<2
+pandas>=2.1,<4
+numpy>=1.26,<3
